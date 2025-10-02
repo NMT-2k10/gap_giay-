@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paper Folding Simulation</title>
+    <style>
+        .stack {
+            display: flex;
+            flex-direction: column-reverse; /* Starts from bottom */
+            border: 1px solid black;
+            margin: 5px;
+            padding: 5px;
+            min-width: 50px;
+            align-items: center;
+        }
+        .layer {
+            border: 1px solid gray;
+            padding: 2px;
+            text-align: center;
+            width: 40px;
+        }
+        .stage {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .highlighted {
+            background-color: yellow;
+        }
+    </style>
+</head>
+<body>
+    <h1>Giả Lập Lật Giấy - Hiển Thị Từng Bước</h1>
+    <label for="k">K (gấp, tối đa 5):</label>
+    <input id="k" type="number" value="3" min="1" max="5">
+    <br>
+    <label for="n">N (cell to highlight):</label>
+    <input id="n" type="number" value="1" min="1">
+    <br>
+    <button onclick="simulate()">Simulate</button>
+    <div id="output"></div>
+
+    <script>
+        function simulate() {
+            let k = parseInt(document.getElementById('k').value);
+            let n = parseInt(document.getElementById('n').value);
+            let max = 1 << k;
+            if (n < 1 || n > max) {
+                alert("N must be between 1 and 2^K");
+                return;
+            }
+            let strip = [];
+            for (let i = 1; i <= max; i++) {
+                strip.push([i]);
+            }
+            let output = document.getElementById('output');
+            output.innerHTML = '';
+            appendStage(strip, 0, output, n);
+            for (let f = 1; f <= k; f++) {
+                let mid = strip.length / 2;
+                let left = strip.slice(0, mid);
+                let right = strip.slice(mid).reverse();
+                for (let s of right) {
+                    s.reverse(); // Flip layers
+                }
+                let new_strip = [];
+                for (let j = 0; j < mid; j++) {
+                    new_strip.push(left[j].concat(right[j]));
+                }
+                strip = new_strip;
+                appendStage(strip, f, output, n);
+            }
+        }
+
+        function appendStage(strip, fold, output, n) {
+            let stage = document.createElement('div');
+            let h = document.createElement('h2');
+            h.textContent = `After fold ${fold} (0 is initial)`;
+            stage.appendChild(h);
+            let stacks = document.createElement('div');
+            stacks.className = 'stage';
+            for (let st of strip) {
+                let stackdiv = document.createElement('div');
+                stackdiv.className = 'stack';
+                for (let lay of st) {
+                    let layer = document.createElement('div');
+                    layer.className = 'layer';
+                    layer.textContent = lay;
+                    if (lay === n) {
+                        layer.classList.add('highlighted');
+                    }
+                    stackdiv.appendChild(layer);
+                }
+                stacks.appendChild(stackdiv);
+            }
+            stage.appendChild(stacks);
+            output.appendChild(stage);
+        }
+    </script>
+</body>
+</html>
